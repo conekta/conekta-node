@@ -142,7 +142,6 @@ function get_checkout_request (): Checkout {
     expires_at: new Date().setUTCDate(new Date().getUTCDate() + 200),
     order_template: {
       currency: "MXN",
-      customer_info: null,
       line_items: [
         {
           name: "toshiba",

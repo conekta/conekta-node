@@ -23,8 +23,8 @@ describe("Logs api", () => {
 
       expect(response).toBeDefined();
       expect(response.data).toBeDefined();
-      expect(response.data.length).toEqual(20);
-      expect(response.data[0].request_headers).not.toBeNull();
+      expect(response.data?.length).toEqual(20);
+      expect(response.data![0].request_headers).not.toBeNull();
     });
     it("Get Log", async () => {
 

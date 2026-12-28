@@ -3,10 +3,11 @@
     "declaration": true,
     "target": "ES6",
     "module": "commonjs",
-    "noImplicitAny": true,
+    "strict": true,
     "outDir": "dist",
     "rootDir": ".",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
+    "types": ["node", "jest"],
     "typeRoots": [
       "node_modules/@types"
     ]

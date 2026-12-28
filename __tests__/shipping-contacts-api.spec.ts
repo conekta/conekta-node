@@ -34,7 +34,8 @@ describe("shipping contacts", () => {
 
       expect(response).toBeDefined();
       expect(response.parent_id).toBe(id);
-      expect(response.address.country).not.toStrictEqual(request.address.country);
+      expect(response.address).toBeDefined();
+      expect(response.address?.country).not.toStrictEqual(request.address.country);
       expect(response.id).toBeDefined();
       expect(response.created_at).toEqual(1679009479);
     });

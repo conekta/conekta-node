@@ -14,11 +14,11 @@ Official Node.js SDK for the Conekta Payments API. Auto-generated client library
 
 | Category | Technology |
 |---|---|
-| Language | TypeScript 5.4+ |
+| Language | TypeScript 7.1+ |
 | Runtime | Node.js >= 18 |
 | HTTP Client | Axios 1.13.6 |
-| Build | tsc + ttypescript |
-| Tests | Jest 30.2 + ts-jest |
+| Build | tsc |
+| Tests | Jest 30.2 (runs the compiled tests in `dist/`) |
 | Mocking | Mockoon 6.0.1 |
 | Code Gen | OpenAPI Generator v7.20.0 |
 | CI/CD | GitHub Actions |
@@ -130,7 +130,7 @@ make node         # Regenerate code from OpenAPI spec
 
 ## Tests
 
-- Framework: Jest + ts-jest
+- Framework: Jest, run against the tests compiled by `tsc` into `dist/__tests__`
 - Mock server: Mockoon (API mock on localhost:3000)
 - Files: `__tests__/*.spec.ts`
 - CI matrix: Node 18, 20, 22, 24

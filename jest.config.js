@@ -1,14 +1,5 @@
 module.exports = {
-  preset: "ts-jest",
-  moduleFileExtensions: [
-      "ts",
-      "js"
-  ],
-  testMatch: [
-    "**/__tests__/**/*.spec.ts"
- ],
-  roots: ['<rootDir>'],
-  transform: {
-      '^.+\\.ts$': 'ts-jest'
-  }
+  roots: ['<rootDir>/dist'],
+  testMatch: ['<rootDir>/dist/__tests__/**/*.spec.js'],
+  transform: {},
 };
