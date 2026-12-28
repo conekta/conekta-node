@@ -17,9 +17,6 @@ import type { RequestArgs } from "./base";
 import type { AxiosInstance, AxiosResponse } from 'axios';
 import { RequiredError } from "./base";
 import {arch, platform, release}  from 'os';
-import * as fs from 'fs';
-import * as https from 'https';
-import * as path from 'path';
 /**
  *
  * @export
@@ -31,7 +28,7 @@ export const DUMMY_BASE_URL = 'https://example.com'
  * @export
  */
 export const conektaHeaders = {
-    bindings_version: ['Conekta::', "9.0.11"].join(''),
+    bindings_version: ['Conekta::', "9.0.12"].join(''),
     lang: 'node',
     lang_version: process.version,
     publisher: 'conekta',
@@ -159,14 +156,6 @@ export const toPathString = function (url: URL) {
  */
 export const createRequestFunction = function (axiosArgs: RequestArgs, globalAxios: AxiosInstance, BASE_PATH: string, configuration?: Configuration) {
     return <T = unknown, R = AxiosResponse<T>>(axios: AxiosInstance = globalAxios, basePath: string = BASE_PATH): Promise<R> => {
-        if (!axiosArgs.options.httpsAgent) {
-            const certPath = path.join(__dirname, '/cert/ca_bundle.crt')
-
-            axiosArgs.options.httpsAgent = new https.Agent({
-                ca: fs.readFileSync(certPath),
-                rejectUnauthorized: false
-            })
-        }
         const axiosRequestArgs = {...axiosArgs.options, url: (axios.defaults.baseURL ? '' : configuration?.basePath ?? basePath) + axiosArgs.url};
         return axios.request<T, R>(axiosRequestArgs) as Promise<R>;
     };
@@ -176,6 +165,6 @@ export const createRequestFunction = function (axiosArgs: RequestArgs, globalAxi
  * @export
  */
 export const setCommonHeaders = async function (object: any) {
-    object["User-Agent"] = "Conekta/v2 NodeBindings/" + "9.0.11";
+    object["User-Agent"] = "Conekta/v2 NodeBindings/" + "9.0.12";
     object["X-Conekta-Client-User-Agent"] = JSON.stringify(conektaHeaders);
 }
