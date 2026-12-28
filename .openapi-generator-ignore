@@ -23,3 +23,7 @@
 #!docs/README.md
 git_push.sh
 README.md
+# Maintained by hand (TypeScript 7 options, npm package contents)
+tsconfig.json
+tsconfig.esm.json
+.npmignore

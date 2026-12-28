@@ -22,9 +22,9 @@ describe('Balances API', () => {
       const response = (await client.getBalance("es")).data;
 
       expect(response).toBeDefined();
-      expect(response.available[0].amount).toEqual(413343);
-      expect(response.cashout_retention_amount[0].amount).toEqual(0);
-      expect(response.cashout_retention_amount[0].currency).toEqual("MXN");
+      expect(response.available?.[0].amount).toEqual(413343);
+      expect(response.cashout_retention_amount?.[0].amount).toEqual(0);
+      expect(response.cashout_retention_amount?.[0].currency).toEqual("MXN");
     });
   });
 

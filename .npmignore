@@ -1,1 +1,6 @@
-# empty npmignore to ensure all required files (e.g., in the dist folder) are published by npm
+# Keep dist in the published package (do not remove this file: npm would fall back to .gitignore)
+# Tests, sources and compiled
+__tests__/
+# Local files
+coverage/
+.claude/
