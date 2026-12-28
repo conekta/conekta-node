@@ -34,12 +34,12 @@ describe('Events API', () => {
       const response = (await client.getEvent(id, "en")).data
 
       expect(response).toBeDefined();
-      expect(response.webhook_logs.length).toEqual(1);
+      expect(response.webhook_logs?.length).toEqual(1);
       expect(response.object).toEqual("event");
       expect(response.type).toEqual("webhook_ping");
       expect(response.livemode).toEqual(true);
-      expect(response.webhook_logs[0].id).toEqual("webhl_2tSipZiQaZ1DLH33n");
-      expect(new URL(response.webhook_logs[0].url)).toBeTruthy();
+      expect(response.webhook_logs?.[0].id).toEqual("webhl_2tSipZiQaZ1DLH33n");
+      expect(new URL(response.webhook_logs![0].url!)).toBeTruthy();
     });
 
     it("resend event", async () => {

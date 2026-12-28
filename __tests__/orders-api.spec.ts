@@ -24,14 +24,12 @@ describe("Orders api", () => {
     it("should failed with invalid request", async () => {
       const order_requet: OrderRequest = get_order_request_fail();
 
-      try {
-        (await client.createOrder(order_requet));
-        fail("should fail");
-      } catch (e) {
-        expect(e.response.status).toBe(402);
-        expect(e.response.data.type).toEqual("processing_error");
-      }
-
+      await expect(client.createOrder(order_requet)).rejects.toMatchObject({
+        response: {
+          status: 402,
+          data: { type: "processing_error" },
+        },
+      });
     });
 
     it("cash", async () => {
@@ -40,12 +38,12 @@ describe("Orders api", () => {
 
       const response = (await client.createOrder(order_requet, "es")).data;
       const data = (response.charges as unknown as { data: any[]}).data
-      const expires_at = (order_requet.charges[0].payment_method as unknown as { expires_at: string}).expires_at
+      const expires_at = (order_requet.charges![0].payment_method as unknown as { expires_at: string}).expires_at
 
       expect(response).toBeDefined();
       expect(response.payment_status).toBe("pending_payment");
       expect(response.currency).toBe("MXN");
-      expect(response.customer_info.customer_id).toBe("cus_2tKcHxhTz7xU5SymF");
+      expect(response.customer_info?.customer_id).toBe("cus_2tKcHxhTz7xU5SymF");
       expect(data[0].payment_method as PaymentMethodCash).toBeDefined();
       expect((data[0].payment_method as PaymentMethodCash).service_name).toEqual("OxxoPay");
       expect((data[0].payment_method as PaymentMethodCash).reference).toEqual("93000262280678");
@@ -61,11 +59,11 @@ describe("Orders api", () => {
 
       expect(response).toBeDefined();
       expect(response.checkout).toBeDefined();
-      expect(response.checkout.id).toBeDefined();
+      expect(response.checkout?.id).toBeDefined();
       expect(response.id).toEqual("ord_msi_2tUgccjdQJ7SdBrXb");
-      expect(response.checkout.type).toEqual("Integration");
-      expect(response.checkout.monthly_installments_enabled).toEqual(true);
-      expect(response.checkout.monthly_installments_options).toEqual([3, 6, 12]);
+      expect(response.checkout?.type).toEqual("Integration");
+      expect(response.checkout?.monthly_installments_enabled).toEqual(true);
+      expect(response.checkout?.monthly_installments_options).toEqual([3, 6, 12]);
     });
 
     it("card", async () => {
@@ -75,12 +73,12 @@ describe("Orders api", () => {
 
       expect(response).toBeDefined();
       expect(response.checkout).toBeDefined();
-      expect(response.checkout.id).toBeDefined();
+      expect(response.checkout?.id).toBeDefined();
       expect(response.id).toEqual("ord_saved_card_2tUgccjdQJ7SdBrXb");
-      expect(response.checkout.type).toEqual("Integration");
-      expect(response.checkout.monthly_installments_enabled).toEqual(false);
-      expect(response.checkout.monthly_installments_options).toEqual([]);
-      expect(response.checkout.on_demand_enabled).toBeTruthy();
+      expect(response.checkout?.type).toEqual("Integration");
+      expect(response.checkout?.monthly_installments_enabled).toEqual(false);
+      expect(response.checkout?.monthly_installments_options).toEqual([]);
+      expect(response.checkout?.on_demand_enabled).toBeTruthy();
     });
 
     it('checkout', async () => {
@@ -90,15 +88,15 @@ describe("Orders api", () => {
       const response = (await client.createOrder(order_request)).data;
 
       expect(response).toBeDefined();
-      expect(response.customer_info.customer_id).toEqual("cus_2o8jK3TDtejmz1sYc");
-      expect(response.channel.checkout_request_type).toEqual("Integration");
-      expect(response.checkout.type).toEqual("Integration");
-      expect(response.checkout.expires_at).toEqual(order_request.checkout.expires_at);
+      expect(response.customer_info?.customer_id).toEqual("cus_2o8jK3TDtejmz1sYc");
+      expect(response.channel?.checkout_request_type).toEqual("Integration");
+      expect(response.checkout?.type).toEqual("Integration");
+      expect(response.checkout?.expires_at).toEqual(order_request.checkout!.expires_at);
       expect(response.amount).toEqual(order_request.line_items[0].unit_price);
-      expect(Object.keys(response.metadata).length).toBeGreaterThan(0);
+      expect(Object.keys(response.metadata ?? {}).length).toBeGreaterThan(0);
       expect(response.checkout).toBeDefined();
-      expect(response.checkout.id).toBeDefined();
-      expect(response.checkout.monthly_installments_enabled).toBeFalsy();
+      expect(response.checkout?.id).toBeDefined();
+      expect(response.checkout?.monthly_installments_enabled).toBeFalsy();
     });
 
     it('3ds', async () => {
@@ -113,10 +111,10 @@ describe("Orders api", () => {
         const response = (await client.createOrder(order_request)).data;
   
         expect(response).toBeDefined();
-        expect(response.customer_info.customer_id).toEqual("cus_2v4G1Zx9wRpN5vyy2");
+        expect(response.customer_info?.customer_id).toEqual("cus_2v4G1Zx9wRpN5vyy2");
         expect(response.next_action).toBeTruthy();
-        expect(response.next_action.type).toEqual("redirect_to_url");
-        expect(response.next_action.redirect_to_url.return_url).toBeDefined();
+        expect(response.next_action?.type).toEqual("redirect_to_url");
+        expect(response.next_action?.redirect_to_url?.return_url).toBeDefined();
     });
 
   });
@@ -154,7 +152,7 @@ describe("Orders api", () => {
     it("should return a list of orders", async () => {
       const limit = 20;
 
-      const response = (await client.getOrders("en", null, limit)).data;
+      const response = (await client.getOrders("en", undefined, limit)).data;
 
       expect(response).toBeDefined();
       expect(response.has_more).toBeTruthy();
@@ -168,7 +166,7 @@ describe("Orders api", () => {
 
       const limit = 19;
 
-      const response = (await client.getOrders("en", null, limit, null, "ord_2tNDyQbJacvUZiyfp")).data;
+      const response = (await client.getOrders("en", undefined, limit, undefined, "ord_2tNDyQbJacvUZiyfp")).data;
 
       expect(response).toBeDefined();
       expect(response.has_more).toBeTruthy();
@@ -176,13 +174,13 @@ describe("Orders api", () => {
       expect(response.previous_page_url).toEqual("https://api-core.stg.conekta.io/orders?limit=19&previous=ord_2tNDwzeMnVSU9kKHR");
       expect(response.object).toEqual("list");
       expect(response.data.length).toEqual(limit);
-      expect(response.data[0].customer_info.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
-      expect(response.data[0].shipping_contact.address.country).toEqual("mx");
+      expect(response.data[0].customer_info?.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
+      expect(response.data[0].shipping_contact?.address?.country).toEqual("mx");
     });
     it("should return a list of orders with previous", async () => {
       const limit = 21;
 
-      const response = (await client.getOrders("en", null, limit, null, null, "ord_2tHuXwkFTkjAbMGjU")).data;
+      const response = (await client.getOrders("en", undefined, limit, undefined, undefined, "ord_2tHuXwkFTkjAbMGjU")).data;
 
       expect(response).toBeDefined();
       expect(response.has_more).toBeTruthy();
@@ -190,14 +188,14 @@ describe("Orders api", () => {
       expect(response.previous_page_url).toEqual("https://api-core.stg.conekta.io/orders?limit=21&previous=ord_2tNDzhA4Akmzj11AS");
       expect(response.object).toEqual("list");
       expect(response.data.length).toEqual(limit);
-      expect(response.data[0].customer_info.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
-      expect(response.data[0].shipping_contact.address.country).toEqual("mx");
+      expect(response.data[0].customer_info?.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
+      expect(response.data[0].shipping_contact?.address?.country).toEqual("mx");
     });
 
     it("should return a list of orders with search", async () => {
       const limit = 22;
 
-      const response = (await client.getOrders("en", null, limit, "ord_2tNDzhA4Akmzj11AS")).data;
+      const response = (await client.getOrders("en", undefined, limit, "ord_2tNDzhA4Akmzj11AS")).data;
 
       expect(response).toBeDefined();
       expect(response.has_more).toBeFalsy();
@@ -205,9 +203,9 @@ describe("Orders api", () => {
       expect(response.previous_page_url).toBeFalsy();
       expect(response.object).toEqual("list");
       expect(response.data.length).toEqual(1);
-      expect(response.data[0].customer_info.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
+      expect(response.data[0].customer_info?.customer_id).toEqual("cus_2tKcHxhTz7xU5SymF");
       expect(response.data[0].id).toEqual("ord_2tNDzhA4Akmzj11AS");
-      expect(response.data[0].shipping_contact.address.postal_code).toEqual("06100");
+      expect(response.data[0].shipping_contact?.address?.postal_code).toEqual("06100");
     });
   });
 
@@ -247,7 +245,7 @@ describe("Orders api", () => {
         amount: 40000,
       }
 
-      const response = (await client.ordersCreateCapture("ord_2tVKoTd79XK1GqJmm", "en", null, body)).data;
+      const response = (await client.ordersCreateCapture("ord_2tVKoTd79XK1GqJmm", "en", undefined, body)).data;
 
       expect(response).toBeDefined();
       expect(response.payment_status).toEqual("paid");
@@ -276,9 +274,9 @@ describe("Orders api", () => {
 
       expect(response).toBeDefined();
       expect(data.length).toEqual(1);
-      expect(data[0].unit_price).toEqual(request.line_items[0].unit_price);
+      expect(data[0].unit_price).toEqual(request.line_items![0].unit_price);
       expect(response.id).toEqual(id);
-      expect(data[0].tags).toEqual(request.line_items[0].tags);
+      expect(data[0].tags).toEqual(request.line_items![0].tags);
       expect(response.created_at).not.toEqual(response.updated_at);
     });
   });
